@@ -1,0 +1,155 @@
+/* Styles for the frame only (sidebar + page area).
+   Angular keeps these private to this component: they can't leak into the pages. */
+
+.shell {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- sidebar: a dark cocoa panel ---------- */
+.sidebar {
+  background: var(--cocoa);
+  color: var(--sand-light);
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sand-light);
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: 19px;
+  line-height: 1.05;
+  padding: 0 8px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px 14px 14px 4px;   /* one sharp corner: a little speech bubble */
+  background: var(--teal);
+  color: #fff;
+  font-size: 22px;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  color: var(--sand-light);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid var(--teal-light);
+  outline-offset: 2px;
+}
+
+.nav-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(240, 226, 204, 0.35);
+  font-family: var(--display);
+  font-size: 15px;
+}
+
+.nav-text b {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.nav-text small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* The open page: a sand-coloured tab that "joins" the page area */
+.nav-link.active {
+  background: var(--sand);
+  color: var(--cocoa);
+}
+
+.nav-link.active .nav-mark {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.nav-link.active small {
+  opacity: 0.8;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  font-size: 13px;
+  opacity: 0.6;
+  padding: 0 8px;
+}
+
+/* ---------- page area ---------- */
+.page {
+  padding: 40px clamp(16px, 5vw, 64px);
+  min-width: 0;
+}
+
+/* ---------- phones: sidebar becomes a top bar ---------- */
+@media (max-width: 760px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    flex: none;
+  }
+
+  .nav-text small,
+  .sidebar-foot {
+    display: none;
+  }
+
+  .page {
+    padding: 24px 16px;
+  }
+}

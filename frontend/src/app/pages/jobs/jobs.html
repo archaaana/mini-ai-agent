@@ -1,0 +1,135 @@
+<header class="page-head">
+  <span class="kicker">Jobs agent</span>
+  <h1>Applications</h1>
+  <p>Every job you applied to, and where each one stands.</p>
+</header>
+
+@if (loading()) {
+  <p class="status">Loading your applications…</p>
+} @else if (error()) {
+  <section class="problem">
+    <h2>Something went wrong</h2>
+    <p>{{ error() }}</p>
+    <button type="button" (click)="load()">Try again</button>
+  </section>
+} @else {
+  <!-- The pipeline: one block per stage, with its count. Click one to filter. -->
+  <div class="pipeline" role="group" aria-label="Filter by stage">
+    @for (status of statuses; track status) {
+      <button
+        type="button"
+        [class]="'stage ' + statusClass(status)"
+        [class.picked]="filter() === status"
+        [attr.aria-pressed]="filter() === status"
+        (click)="pick(status)"
+      >
+        <b>{{ counts()[status] }}</b>
+        <span>{{ status }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="board">
+    <div class="list-side">
+      <div class="summary">
+        <span>
+          @if (filter() === 'All') {
+            <b>{{ jobs().length }}</b> applications
+          } @else {
+            <b>{{ visible().length }}</b> in {{ filter() }}
+          }
+        </span>
+        @if (filter() !== 'All') {
+          <button type="button" class="ghost" (click)="filter.set('All')">Show all</button>
+        } @else {
+          <button type="button" class="ghost" (click)="load()">Refresh</button>
+        }
+      </div>
+
+      @if (listError()) {
+        <p class="list-error" role="alert">{{ listError() }}</p>
+      }
+
+      <ul class="jobs">
+        @for (job of visible(); track job.id) {
+          <li class="job">
+            <div class="job-main">
+              <h3>{{ job.company }}</h3>
+              <p class="role">{{ job.title }}</p>
+              <p class="meta">
+                @if (job.location) { {{ job.location }} · }
+                Applied {{ pretty(job.applied_on) }}
+                @if (job.job_link) {
+                  · <a [href]="job.job_link" target="_blank" rel="noopener">Job posting</a>
+                }
+              </p>
+              @if (job.notes) {
+                <p class="notes">{{ job.notes }}</p>
+              }
+            </div>
+
+            <!-- Pick a new stage: (change) saves it straight away -->
+            <label class="sr-only" [for]="'status-' + job.id">Status for {{ job.company }}</label>
+            <select
+              #select
+              [id]="'status-' + job.id"
+              [class]="'status-pill ' + statusClass(job.status)"
+              [value]="job.status"
+              (change)="changeStatus(job, select)"
+            >
+              @for (status of statuses; track status) {
+                <option [value]="status" [selected]="status === job.status">{{ status }}</option>
+              }
+            </select>
+          </li>
+        } @empty {
+          <li class="empty">
+            @if (filter() === 'All') {
+              <h2>No applications yet</h2>
+              <p>Add the first job you applied to with the form.</p>
+            } @else {
+              <h2>Nothing in {{ filter() }}</h2>
+              <p>No applications are at this stage right now.</p>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+
+    <form class="add-card" [formGroup]="form" (ngSubmit)="addJob()">
+      <h2>Add an application</h2>
+
+      <label for="job-company">Company</label>
+      <input id="job-company" formControlName="company" placeholder="e.g. Acme" autocomplete="off" />
+      @if (form.controls.company.touched && form.controls.company.invalid) {
+        <small class="field-error">Which company?</small>
+      }
+
+      <label for="job-title">Job title</label>
+      <input id="job-title" formControlName="title" placeholder="e.g. Backend Engineer" autocomplete="off" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <small class="field-error">What's the job called?</small>
+      }
+
+      <label for="job-location">Location <span class="optional">(optional)</span></label>
+      <input id="job-location" formControlName="location" placeholder="City or Remote" />
+
+      <label for="job-link">Job link <span class="optional">(optional)</span></label>
+      <input id="job-link" type="url" formControlName="job_link" placeholder="https://…" />
+
+      <label for="job-notes">Notes <span class="optional">(optional)</span></label>
+      <textarea id="job-notes" formControlName="notes" placeholder="Referral, salary, contact…"></textarea>
+
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Adding…' : 'Add application' }}
+      </button>
+
+      @if (formError()) {
+        <p class="form-message bad" role="alert">{{ formError() }}</p>
+      }
+      @if (justAdded()) {
+        <p class="form-message good" role="status">Added {{ justAdded() }}.</p>
+      }
+    </form>
+  </div>
+}

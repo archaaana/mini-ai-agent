@@ -1,0 +1,131 @@
+/* Styles for the Memory page only. Buttons, the add form and the board
+   come from src/styles.css. */
+
+/* ---------- each category has its own colour ---------- */
+.career-goal { --c: #7a4f8c; --c-bg: #eadcef; }
+.preference { --c: #1f6f68; --c-bg: #d3ebe7; }
+.decision { --c: #a8741a; --c-bg: #f6e3bd; }
+.learning { --c: #2f5d8a; --c-bg: #d8e4f0; }
+.idea { --c: #a63d62; --c-bg: #f3d9e2; }
+.other { --c: #6b5240; --c-bg: #efe2cf; }
+
+/* ---------- search ---------- */
+.search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid var(--tan);
+  border-radius: 999px;
+  background: var(--sand-light);
+  color: var(--cocoa);
+  font: 16px var(--body);
+}
+
+.search input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(31, 111, 104, 0.2);
+}
+
+.search-info {
+  margin: 0 0 14px;
+  color: var(--cocoa-soft);
+}
+
+/* a button that looks like a link */
+button.link {
+  min-height: 0;
+  padding: 0;
+  margin-left: 8px;
+  background: none;
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+/* ---------- category chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--c-bg, var(--sand-light));
+  color: var(--c, var(--cocoa));
+  border: 1.5px solid transparent;
+  font-size: 14px;
+}
+
+.chip span {
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+.chip:hover {
+  border-color: var(--c, var(--cocoa));
+}
+
+.chip.picked {
+  background: var(--c, var(--cocoa));
+  color: #fff;
+}
+
+/* ---------- the notes, as index cards in columns ---------- */
+.cards {
+  columns: 2 240px; /* as many 240px+ columns as fit, at most 2 */
+  column-gap: 12px;
+}
+
+.card {
+  break-inside: avoid; /* keep each card whole inside one column */
+  margin-bottom: 12px;
+  padding: 16px 18px 14px;
+  background: var(--sand-light);
+  border-radius: 6px 18px 18px 18px;
+  border-top: 5px solid var(--c);
+  box-shadow: 0 1px 0 var(--tan);
+}
+
+.cat {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--c-bg);
+  color: var(--c);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card p {
+  margin: 10px 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.card time {
+  font-size: 13px;
+  color: var(--cocoa-soft);
+}
+
+.cards .empty {
+  break-inside: avoid;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,109 @@
+<header class="page-head">
+  <span class="kicker">Planner agent</span>
+  <h1>Your day</h1>
+  <p>Tasks with a priority and a due date, highest priority first.</p>
+</header>
+
+<div class="board">
+  <!-- LEFT: the task list -->
+  <div class="list-side">
+    <!-- @if shows ONE of these blocks, depending on the signals in planner.ts -->
+    @if (loading()) {
+      <p class="status">Loading your tasks…</p>
+    } @else if (error()) {
+      <section class="problem">
+        <h2>Something went wrong</h2>
+        <p>{{ error() }}</p>
+        <button type="button" (click)="load()">Try again</button>
+      </section>
+    } @else {
+      <div class="summary">
+        <span><b>{{ pending().length }}</b> to do</span>
+        <span><b>{{ done().length }}</b> done</span>
+        <button type="button" class="ghost" (click)="load()">Refresh</button>
+      </div>
+
+      @if (listError()) {
+        <p class="list-error" role="alert">{{ listError() }}</p>
+      }
+
+      <ul class="tasks">
+        @for (task of pending(); track task.id) {
+          <li class="task">
+            <!-- (change) runs markDone() when you tick the box.
+                 [disabled] stops a second click while it's saving. -->
+            <input
+              type="checkbox"
+              class="check"
+              [id]="'task-' + task.id"
+              [disabled]="finishing().includes(task.id)"
+              (change)="markDone(task, checkbox)"
+              #checkbox
+              [attr.aria-label]="'Mark ' + task.title + ' as done'"
+            />
+            <span [class]="'dot ' + task.priority.toLowerCase()" aria-hidden="true"></span>
+            <div class="task-text">
+              <b>{{ task.title }}</b>
+              <span class="meta">
+                {{ task.priority }} priority ·
+                <span [class.overdue]="isOverdue(task)">{{ dueLabel(task) }}</span>
+              </span>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">
+            <h2>Nothing to do</h2>
+            <p>Add your first task with the form.</p>
+          </li>
+        }
+      </ul>
+
+      @if (done().length) {
+        <h2 class="done-title">Done</h2>
+        <ul class="tasks">
+          @for (task of done(); track task.id) {
+            <li class="task finished"><b>{{ task.title }}</b></li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  <!-- RIGHT: the add form.
+       [formGroup] connects this <form> to "form" in planner.ts.
+       (ngSubmit) runs addTask() when you press the button or Enter. -->
+  <form class="add-card" [formGroup]="form" (ngSubmit)="addTask()">
+    <h2>Add a task</h2>
+
+    <label for="task-title">What needs doing?</label>
+    <!-- formControlName connects this input to form.title -->
+    <input id="task-title" type="text" formControlName="title" placeholder="e.g. Study Python for 1 hour" autocomplete="off" />
+    @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+      <small class="field-error">Please type what needs doing.</small>
+    }
+    @if (form.controls.title.hasError('maxlength')) {
+      <small class="field-error">Keep it under 120 characters.</small>
+    }
+
+    <label for="task-priority">Priority</label>
+    <select id="task-priority" formControlName="priority">
+      @for (p of priorities; track p) {
+        <option [value]="p">{{ p }}</option>
+      }
+    </select>
+
+    <label for="task-due">Due date <span class="optional">(optional)</span></label>
+    <input id="task-due" type="date" formControlName="due_date" />
+
+    <button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Adding…' : 'Add task' }}
+    </button>
+
+    @if (formError()) {
+      <p class="form-message bad" role="alert">{{ formError() }}</p>
+    }
+    @if (justAdded()) {
+      <p class="form-message good" role="status">Added “{{ justAdded() }}”.</p>
+    }
+  </form>
+</div>

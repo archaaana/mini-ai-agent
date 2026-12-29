@@ -52,6 +52,19 @@ def update_job_status(company, new_status):
     return {"ok": True, "job": {**matches[0], "status": new_status}}
 
 
+def set_job_status(job_id, new_status):
+    """Change a status by the job's id. Used by the web app (api.py), where each
+    application has an id, so two jobs at the same company are never confused.
+    Not on Gemini's tool menu: the agent keeps using update_job_status."""
+    if new_status not in VALID_STATUSES:
+        return {"ok": False, "error": f"new_status must be one of {VALID_STATUSES}"}
+    rows = db.query("SELECT * FROM jobs WHERE id = ?", (job_id,))
+    if not rows:
+        return {"ok": False, "error": f"no application with id {job_id}"}
+    db.execute("UPDATE jobs SET status = ? WHERE id = ?", (new_status, job_id))
+    return {"ok": True, "job": {**rows[0], "status": new_status}}
+
+
 # ------------------------------------------- what Gemini sees (the "tool menu")
 # Gemini never sees our Python code. It only sees these descriptions, and it
 # decides which tool to use by reading them. Clear descriptions = better choices.
@@ -122,3 +135,5 @@ def run_tool(name, args, tool_functions):
         return function(**args)
     except TypeError as e:  # wrong or missing arguments
         return {"ok": False, "error": f"bad arguments: {e}"}
+    except Exception as e:  # any other problem (e.g. None.strip()): tell Gemini instead of crashing
+        return {"ok": False, "error": f"{name} failed: {type(e).__name__}: {e}"}

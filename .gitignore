@@ -9,3 +9,10 @@ __pycache__/
 *.db
 *.sqlite3
 .DS_Store
+
+# Resume has personal contact details: keep it off GitHub
+resume/
+
+# Local AI-assistant settings, not part of the project
+CLAUDE.md
+.claude/

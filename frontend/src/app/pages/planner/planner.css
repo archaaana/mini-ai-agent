@@ -1,0 +1,106 @@
+/* Styles for the Planner page only. Shared pieces (buttons, the add form,
+   the two-column board) live in src/styles.css. */
+
+.tasks {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  max-width: 760px;
+  display: grid;
+  gap: 10px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--sand-light);
+  border-radius: 18px;
+}
+
+/* the round "done" checkbox, drawn with CSS */
+.check {
+  appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--tan);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.check:hover {
+  border-color: var(--teal);
+}
+
+.check:focus-visible {
+  outline: 3px solid var(--teal-light);
+  outline-offset: 2px;
+}
+
+/* the tick mark: a rotated corner that appears when checked */
+.check::after {
+  content: '';
+  width: 7px;
+  height: 12px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+  opacity: 0;
+}
+
+.check:checked {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.check:checked::after {
+  opacity: 1;
+}
+
+.check:disabled {
+  cursor: wait;
+}
+
+/* the coloured priority dot */
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.dot.high { background: #b4432b; }
+.dot.medium { background: #c98f2e; }
+.dot.low { background: var(--teal); }
+
+.task-text b {
+  display: block;
+  font-size: 17px;
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--cocoa-soft);
+}
+
+.overdue {
+  color: #b4432b;
+  font-weight: 600;
+}
+
+.done-title {
+  font-size: 18px;
+  color: var(--cocoa-soft);
+}
+
+.finished {
+  opacity: 0.6;
+  text-decoration: line-through;
+}

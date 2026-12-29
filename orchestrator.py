@@ -64,6 +64,9 @@ def get_system_prompt():
         "instruction with every detail they need (names, dates, priorities). "
         f"Today's date is {date.today().isoformat()}. "
         "Never invent facts about the user: use only what the specialists report. "
+        "Some actions (like adding a job) wait for the user's Approve click. If a specialist says an "
+        "action is prepared or waiting for approval, tell the user it is ready for their approval. "
+        "Never say it is done or added. "
         "For greetings or general questions that need no user data, answer directly. "
         "Finish with one short, friendly reply that combines what the specialists said."
     )

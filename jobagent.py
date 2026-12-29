@@ -41,18 +41,34 @@ def run_agent(user_text, history, system_prompt, tools, tool_functions,
     trace   -- optional list; each tool call is appended to it so a UI can
                show what the agent did.
     """
+    start = len(history)  # remember where this turn begins
+    try:
+        return _agent_loop(user_text, history, start, system_prompt, tools, tool_functions, approve, trace)
+    except Exception:
+        # Something failed halfway (e.g. Gemini unreachable). Remove the half-finished
+        # turn, so the NEXT message starts from a clean, valid history.
+        del history[start:]
+        raise
+
+
+def _agent_loop(user_text, history, start, system_prompt, tools, tool_functions, approve, trace):
     history.append(types.Content(role="user", parts=[types.Part(text=user_text)]))
 
     for step in range(1, MAX_STEPS + 1):
         # THINK: send everything to Gemini
         response = ask_gemini(history, system_prompt, tools)
 
+        # Gemini can send back nothing at all (for example if a safety filter blocked it).
+        if not response.candidates or response.candidates[0].content is None:
+            del history[start:]
+            return "Gemini sent an empty answer (it may have been blocked). Please try rephrasing."
+
         # Save Gemini's reply in the history (whether it's text or a tool request)
         history.append(response.candidates[0].content)
 
         calls = response.function_calls  # list of tool requests, or None
         if not calls:
-            return response.text  # plain text answer: the loop is finished
+            return response.text or "(Gemini sent no text.)"  # the loop is finished
 
         # ACT + OBSERVE: run each requested tool and collect the results
         result_parts = []

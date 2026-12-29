@@ -2,6 +2,7 @@
 which AI provider is behind it."""
 
 import os
+import random
 import time
 
 from dotenv import load_dotenv
@@ -42,9 +43,26 @@ def ask_gemini(history, system_prompt, tools=None):
             return client.models.generate_content(
                 model=MODEL, contents=history, config=config
             )
-        except errors.ServerError as e:  # 5xx = Google's problem, worth retrying
-            if attempt == MAX_ATTEMPTS:
+        except Exception as e:
+            if not _worth_retrying(e) or attempt == MAX_ATTEMPTS:
                 raise
-            wait = 2 ** attempt
-            print(f"  [server error {e.code}, retry {attempt}/{MAX_ATTEMPTS - 1} in {wait}s...]")
+            wait = 2 ** attempt + random.random()  # a little randomness avoids retrying in lockstep
+            print(f"  [{type(e).__name__}, retry {attempt}/{MAX_ATTEMPTS - 1} in {wait:.1f}s...]")
             time.sleep(wait)
+
+
+# 429 = "too many requests" (common on the free tier), 5xx = Google's servers had a problem.
+RETRY_CODES = {429, 500, 502, 503, 504}
+
+
+# Network hiccups: Gemini took longer than 30s, or the connection failed.
+# We check the error's class NAMES because Google's library has used two different
+# HTTP libraries over time (httpx, then httpx2), and both use these names.
+NETWORK_ERRORS = {"TimeoutException", "ConnectError"}
+
+
+def _worth_retrying(error):
+    """Errors that may go away if we simply wait and try again."""
+    if any(cls.__name__ in NETWORK_ERRORS for cls in type(error).__mro__):
+        return True
+    return isinstance(error, errors.APIError) and error.code in RETRY_CODES

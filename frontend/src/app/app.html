@@ -1,0 +1,30 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/assistant">
+      <span class="brand-mark">L</span>
+      <span>Life<br>Assistant</span>
+    </a>
+
+    <nav aria-label="Pages">
+      <!-- @for repeats this block once for every item in "nav" (see app.ts) -->
+      @for (item of nav; track item.path) {
+        <!-- routerLink: go to this page without reloading.
+             routerLinkActive: add the class "active" when this page is open. -->
+        <a class="nav-link" [routerLink]="item.path" routerLinkActive="active">
+          <span class="nav-mark">{{ item.mark }}</span>
+          <span class="nav-text">
+            <b>{{ item.label }}</b>
+            <small>{{ item.hint }}</small>
+          </span>
+        </a>
+      }
+    </nav>
+
+    <p class="sidebar-foot">Your data stays on this computer, in assistant.db.</p>
+  </aside>
+
+  <main class="page">
+    <!-- The page that matches the address (see app.routes.ts) appears here -->
+    <router-outlet />
+  </main>
+</div>

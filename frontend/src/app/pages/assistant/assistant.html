@@ -1,0 +1,104 @@
+<div class="chat-page">
+  <header class="page-head head-row">
+    <div>
+      <span class="kicker">All agents</span>
+      <h1>Ask me anything</h1>
+      <p>One chat box. I pass your request to the right agent, or to several.</p>
+    </div>
+    @if (messages().length) {
+      <button type="button" class="ghost" (click)="newChat()">New chat</button>
+    }
+  </header>
+
+  <!-- #scroller lets assistant.ts scroll this box to the newest message -->
+  <div class="messages" #scroller aria-live="polite">
+    @if (!messages().length) {
+      <div class="welcome">
+        <h2>Try one of these</h2>
+        <div class="suggestions">
+          @for (s of suggestions; track s) {
+            <button type="button" class="suggestion" (click)="send(s)">{{ s }}</button>
+          }
+        </div>
+        <p class="tip">The orchestrator can't touch your data itself. It asks the Planner, Jobs and Memory agents,
+          and adding a job always waits for your Approve click.</p>
+      </div>
+    }
+
+    @for (m of messages(); track $index) {
+      <div [class]="'bubble ' + m.role" [class.error]="m.isError">
+        <!-- [innerHTML] shows the formatted text; format() escapes it first, so it's safe -->
+        <div class="text" [innerHTML]="format(m.text)"></div>
+
+        <!-- Approval cards: actions waiting for a human yes -->
+        @for (action of m.pending ?? []; track action.id) {
+          <div class="approval">
+            <b>The agent wants to run <code>{{ action.name }}</code></b>
+            <ul>
+              @for (pair of argList(action.args); track pair[0]) {
+                <li><span>{{ pair[0] }}</span> {{ pair[1] }}</li>
+              }
+            </ul>
+            @switch (decisions()[action.id]) {
+              @case ('approved') { <p class="decided good">Approved</p> }
+              @case ('rejected') { <p class="decided">Rejected</p> }
+              @default {
+                <div class="approval-buttons">
+                  <button type="button" (click)="decide(action, true)" [disabled]="decisions()[action.id] === 'saving'">
+                    Approve
+                  </button>
+                  <button type="button" class="ghost" (click)="decide(action, false)" [disabled]="decisions()[action.id] === 'saving'">
+                    Reject
+                  </button>
+                </div>
+              }
+            }
+          </div>
+        }
+
+        <!-- What the agents did: a collapsible list of tool calls -->
+        @if (m.trace?.length) {
+          <details class="trace">
+            <summary>What the agents did ({{ m.trace!.length }} tool call{{ m.trace!.length === 1 ? '' : 's' }})</summary>
+            <ol>
+              @for (g of group(m.trace!); track $index) {
+                <li>
+                  <code>{{ describe(g.step) }}</code>
+                  <ul>
+                    @for (s of g.inside; track $index) {
+                      <li>
+                        <b>{{ s.agent }}</b> used <code>{{ describe(s) }}</code>
+                        <span [class]="s.result.ok ? 'ok' : 'bad'">{{ s.result.ok ? 'ok' : (s.result.error ?? 'failed') }}</span>
+                      </li>
+                    }
+                  </ul>
+                </li>
+              }
+            </ol>
+          </details>
+        }
+      </div>
+    }
+
+    @if (thinking()) {
+      <div class="bubble assistant thinking" role="status">
+        <span class="dots"><i></i><i></i><i></i></span> The agents are working…
+        @if (slow()) {
+          <small class="slow">Gemini's free tier is slow right now. It retries by itself, so this can take a minute or two.</small>
+        }
+      </div>
+    }
+  </div>
+
+  <form class="composer" (submit)="$event.preventDefault(); send()">
+    <label class="sr-only" for="chat-box">Message</label>
+    <textarea
+      id="chat-box"
+      rows="1"
+      [formControl]="box"
+      (keydown)="onKey($event)"
+      placeholder="Ask about your jobs, tasks or goals…"
+    ></textarea>
+    <button type="submit" [disabled]="thinking() || !box.value.trim()">Send</button>
+  </form>
+</div>
